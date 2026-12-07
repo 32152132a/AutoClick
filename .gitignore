@@ -1,0 +1,9 @@
+tools/dotnet/
+tools/inno/
+tools/*setup*.exe
+AutoClick/bin/
+AutoClick/obj/
+dist/
+tools/*.zip
+tools/packages/
+.codex-remote-attachments/
