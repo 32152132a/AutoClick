@@ -8,9 +8,3 @@ public sealed class SelectionForm : Form
     protected override void OnPaint(PaintEventArgs e) { base.OnPaint(e); using var p = new Pen(Color.Cyan, 3); if (dragging) { var r = GetRegion(); e.Graphics.DrawRectangle(p, r); e.Graphics.DrawString($"{r.Width} × {r.Height}", Font, Brushes.White, r.Left, r.Top); } e.Graphics.DrawString("拖动框选操作位置 · Esc 取消", new Font("Microsoft YaHei UI", 18), Brushes.White, 30, 30); }
     public static Rectangle? Pick() { using var f = new SelectionForm(); return f.ShowDialog() == DialogResult.OK ? f.Selected : null; }
 }
-public sealed class HighlightForm : Form
-{
-    public HighlightForm(int x, int y) { FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; TopMost = true; StartPosition = FormStartPosition.Manual; Bounds = new(x - 20, y - 20, 40, 40); BackColor = Color.Magenta; TransparencyKey = Color.Magenta; }
-    protected override bool ShowWithoutActivation => true;
-    protected override void OnPaint(PaintEventArgs e) { using var p = new Pen(Color.Red, 3); e.Graphics.DrawEllipse(p, 3, 3, 33, 33); }
-}

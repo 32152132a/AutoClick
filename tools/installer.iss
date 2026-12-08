@@ -1,7 +1,7 @@
-#define AppVersion "1.1.2"
+﻿#define AppVersion "1.1.19"
 [Setup]
 AppId={{CDB1D014-CF91-4D1E-9D60-567B0C6FB679}
-AppName=AutoClick
+AppName=点点助手
 AppVersion={#AppVersion}
 DefaultDirName={localappdata}\Programs\AutoClick
 DefaultGroupName=AutoClick
@@ -18,10 +18,25 @@ WizardStyle=modern
 [Files]
 Source: "..\dist\AutoClick\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 [Icons]
-Name: "{autodesktop}\AutoClick"; Filename: "{app}\AutoClick.exe"
-Name: "{group}\AutoClick"; Filename: "{app}\AutoClick.exe"
+Name: "{autodesktop}\点点助手"; Filename: "{app}\AutoClick.exe"
+Name: "{group}\点点助手"; Filename: "{app}\AutoClick.exe"
 [Run]
-Filename: "{app}\AutoClick.exe"; Description: "Launch AutoClick"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\AutoClick.exe"; Description: "打开点点助手"; Flags: nowait postinstall skipifsilent
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

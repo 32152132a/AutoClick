@@ -1,11 +1,11 @@
 <UserControl x:Class="AutoClick.NodeCard" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <Border CornerRadius="14" Background="#FCFCFC" BorderBrush="#E1E5E2" BorderThickness="1" Padding="12" Margin="0,0,0,10">
+  <Border CornerRadius="14" Background="#FCFCFC" BorderBrush="#E1E5E2" BorderThickness="1" Padding="11" Margin="0,0,0,8">
     <StackPanel>
-      <DockPanel Margin="0,0,0,10">
-        <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Click="Delete" ToolTip="删除节点" AutomationProperties.Name="删除节点">
+      <DockPanel Margin="0,0,0,6">
+        <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Width="27" Height="27" VerticalAlignment="Center" Click="Delete" ToolTip="删除节点" AutomationProperties.Name="删除节点">
           <Path Data="M 2,4 L 14,4 M 5,4 L 5,2 L 11,2 L 11,4 M 4,4 L 5,14 L 11,14 L 12,4 M 7,7 L 7,11 M 9,7 L 9,11" Stroke="#555555" StrokeThickness="1.3"/>
         </Button>
-        <CheckBox x:Name="EnabledBox" VerticalAlignment="Center" Click="EnabledChanged" ToolTip="启用或停用节点" AutomationProperties.Name="启用节点">
+        <CheckBox x:Name="EnabledBox" VerticalAlignment="Center" Click="EnabledChanged" ToolTip="点击节点标题可启用或停用" AutomationProperties.Name="启用节点">
           <CheckBox.Template>
             <ControlTemplate TargetType="CheckBox">
               <StackPanel Orientation="Horizontal" Background="Transparent">
@@ -13,9 +13,16 @@
                   <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
                 <TextBlock x:Name="Caption" Text="{TemplateBinding Tag}" Margin="8,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="15"/>
+                <Border x:Name="DisabledBadge" Visibility="Collapsed" VerticalAlignment="Center" Background="#EFF2F0"
+                        CornerRadius="7" Padding="6,2" Margin="7,0,0,0">
+                  <TextBlock Text="已停用" Foreground="#59665E" FontSize="11"/>
+                </Border>
               </StackPanel>
               <ControlTemplate.Triggers>
-                <Trigger Property="IsChecked" Value="False"><Setter TargetName="Caption" Property="Foreground" Value="#777777"/><Setter TargetName="Caption" Property="TextDecorations" Value="Strikethrough"/></Trigger>
+                <Trigger Property="IsChecked" Value="False">
+                  <Setter TargetName="Caption" Property="Foreground" Value="#59665E"/>
+                  <Setter TargetName="DisabledBadge" Property="Visibility" Value="Visible"/>
+                </Trigger>
                 <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Badge" Property="Background" Value="#DEEBE2"/></Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>
@@ -23,34 +30,145 @@
         </CheckBox>
       </DockPanel>
       <Grid>
-        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
-        <StackPanel>
-          <TextBlock Text="执行时间" Foreground="#5D5D5D" Margin="0,0,0,4"/>
-          <Border CornerRadius="16" Background="#FFFFFF" BorderBrush="#DADADA" BorderThickness="1" Height="32">
-            <DockPanel>
-              <Button x:Name="DateButton" DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Click="OpenDate" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="设置执行日期" Padding="6,0">
-                <Path Data="M 2,4 L 14,4 L 14,14 L 2,14 Z M 2,7 L 14,7 M 5,2 L 5,5 M 11,2 L 11,5 M 5,10 L 8,10" Stroke="#666666" StrokeThickness="1.2"/>
-              </Button>
-              <TextBox x:Name="Clock" FontSize="15" Background="Transparent" BorderThickness="0" Padding="12,0,0,0" VerticalContentAlignment="Center" MaxLength="8" LostKeyboardFocus="TimeChanged" KeyDown="TimeKeyDown" ToolTip="格式 HH:mm:ss"/>
-            </DockPanel>
-          </Border>
-          <Popup x:Name="DatePopup" PlacementTarget="{Binding ElementName=DateButton}" Placement="Bottom" StaysOpen="False">
-            <Border Background="White" BorderBrush="#DADADA" BorderThickness="1" CornerRadius="10" Padding="5">
-              <StackPanel>
-                <TextBlock Text="执行日期" Margin="7,4" FontWeight="SemiBold"/>
-                <Calendar x:Name="Date" SelectedDatesChanged="DateChanged"/>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="66*"/><ColumnDefinition Width="7"/><ColumnDefinition Width="34*"/></Grid.ColumnDefinitions>
+      <StackPanel>
+        <TextBlock x:Name="ScheduleHeading" Text="开始时间" Foreground="#526359" FontSize="11" Margin="2,0,0,3"/>
+        <Button x:Name="ScheduleButton" Click="OpenSchedule" Height="32" Padding="6,2" FontSize="13"
+                AutomationProperties.Name="设置节点时间">
+          <StackPanel Orientation="Horizontal">
+            <Path x:Name="DateIcon" Data="M 2,4 L 14,4 L 14,14 L 2,14 Z M 2,7 L 14,7 M 5,2 L 5,5 M 11,2 L 11,5 M 5,10 L 8,10"
+                  Stroke="#5B6D62" StrokeThickness="1.2" Margin="0,0,5,0" VerticalAlignment="Center"/>
+            <Path x:Name="GapIcon" Data="M 13,7 A 6,6 0 1 0 1,7 A 6,6 0 1 0 13,7 M 7,3 L 7,7 L 10,8"
+                  Stroke="#5B6D62" StrokeThickness="1.2" Margin="0,0,5,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+            <TextBlock x:Name="ScheduleLabel" VerticalAlignment="Center"/>
+            <Path Data="M 0 0 L 3 3 L 6 0" Stroke="#59645E" StrokeThickness="1.4" Margin="6,0,0,0" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Popup x:Name="GapPopup" PlacementTarget="{Binding ElementName=ScheduleButton}" Placement="Bottom" VerticalOffset="5"
+               AllowsTransparency="True" StaysOpen="False" Opened="GapOpened">
+          <Border Background="White" BorderBrush="#DCE7E0" BorderThickness="1" CornerRadius="13" Padding="12"
+                  PreviewKeyDown="GapKeyDown">
+            <StackPanel MinWidth="193">
+              <TextBlock Text="与上一节点的间隔" Foreground="#52695C" FontWeight="SemiBold"/>
+              <DockPanel Margin="0,8,0,0">
+                <TextBlock DockPanel.Dock="Right" Text="秒" VerticalAlignment="Center" Margin="7,0,0,0"/>
+                <Border CornerRadius="8" BorderBrush="#DCE7E0" BorderThickness="1" Padding="7,5">
+                  <TextBox x:Name="GapValue" Background="Transparent" BorderThickness="0" MaxLength="12"
+                           AutomationProperties.Name="间隔秒数"/>
+                </Border>
+              </DockPanel>
+              <TextBlock x:Name="GapError" Foreground="#A2363E" Visibility="Collapsed" Margin="0,6,0,0" TextWrapping="Wrap"/>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                <Button Content="取消" Click="CancelGap" Margin="0,0,6,0"/>
+                <Button x:Name="GapApplyButton" Content="确定" Click="ApplyGap" Background="#25654C" BorderBrush="#25654C" Foreground="White"/>
               </StackPanel>
-            </Border>
-          </Popup>
-        </StackPanel>
+            </StackPanel>
+          </Border>
+        </Popup>
+        <Popup x:Name="SchedulePopup" PlacementTarget="{Binding ElementName=ScheduleButton}" Placement="Bottom" VerticalOffset="5"
+               AllowsTransparency="True" StaysOpen="False" Opened="ScheduleOpened">
+          <Border Background="White" BorderBrush="#DCE7E0" BorderThickness="1" CornerRadius="14" Padding="12"
+                  PreviewKeyDown="ScheduleKeyDown" KeyboardNavigation.TabNavigation="Cycle">
+            <StackPanel>
+              <TextBlock Text="开始日期与时间" Margin="3,0,0,6" Foreground="#52695C" FontWeight="SemiBold"/>
+                <Calendar x:Name="Date" Language="zh-CN" FirstDayOfWeek="Monday" BorderThickness="0" Focusable="True">
+                  <Calendar.CalendarItemStyle>
+                    <Style TargetType="CalendarItem">
+                      <Setter Property="Template">
+                        <Setter.Value>
+                          <ControlTemplate TargetType="CalendarItem">
+                            <Grid x:Name="PART_Root">
+                              <Grid.RowDefinitions><RowDefinition Height="35"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                              <Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition Width="*"/><ColumnDefinition Width="34"/></Grid.ColumnDefinitions>
+                              <Button x:Name="PART_PreviousButton" Content="‹" FontSize="17" Padding="0" Style="{DynamicResource IconButton}" AutomationProperties.Name="上个月"/>
+                              <Button x:Name="PART_HeaderButton" Grid.Column="1" Padding="5,3" FontWeight="SemiBold" Style="{DynamicResource IconButton}"/>
+                              <Button x:Name="PART_NextButton" Grid.Column="2" Content="›" FontSize="17" Padding="0" Style="{DynamicResource IconButton}" AutomationProperties.Name="下个月"/>
+                              <UniformGrid x:Name="Weekdays" Grid.Row="1" Grid.ColumnSpan="3" Columns="7" Margin="0,4,0,2">
+                                <UniformGrid.Resources>
+                                  <Style TargetType="TextBlock"><Setter Property="TextAlignment" Value="Center"/><Setter Property="Foreground" Value="#566D60"/><Setter Property="FontSize" Value="11"/></Style>
+                                </UniformGrid.Resources>
+                                <TextBlock Text="一"/><TextBlock Text="二"/><TextBlock Text="三"/><TextBlock Text="四"/>
+                                <TextBlock Text="五"/><TextBlock Text="六"/><TextBlock Text="日"/>
+                              </UniformGrid>
+                              <Grid x:Name="PART_MonthView" Grid.Row="2" Grid.ColumnSpan="3">
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition Height="0"/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                              </Grid>
+                              <Grid x:Name="PART_YearView" Grid.Row="2" Grid.ColumnSpan="3" Visibility="Hidden">
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                              </Grid>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                              <DataTrigger Binding="{Binding DisplayMode, RelativeSource={RelativeSource AncestorType=Calendar}}" Value="Year">
+                                <Setter TargetName="Weekdays" Property="Visibility" Value="Collapsed"/>
+                              </DataTrigger>
+                              <DataTrigger Binding="{Binding DisplayMode, RelativeSource={RelativeSource AncestorType=Calendar}}" Value="Decade">
+                                <Setter TargetName="Weekdays" Property="Visibility" Value="Collapsed"/>
+                              </DataTrigger>
+                            </ControlTemplate.Triggers>
+                          </ControlTemplate>
+                        </Setter.Value>
+                      </Setter>
+                    </Style>
+                  </Calendar.CalendarItemStyle>
+                  <Calendar.CalendarDayButtonStyle>
+                    <Style TargetType="CalendarDayButton">
+                      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                      <Setter Property="Width" Value="32"/>
+                      <Setter Property="Height" Value="29"/>
+                      <Setter Property="Margin" Value="1"/>
+                      <Setter Property="Template">
+                        <Setter.Value>
+                          <ControlTemplate TargetType="CalendarDayButton">
+                            <Border x:Name="Day" Background="Transparent" CornerRadius="8" BorderThickness="1">
+                              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                              <Trigger Property="IsInactive" Value="True"><Setter Property="Foreground" Value="#738278"/></Trigger>
+                              <Trigger Property="IsToday" Value="True"><Setter TargetName="Day" Property="BorderBrush" Value="#77A78E"/></Trigger>
+                              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Day" Property="Background" Value="#E7F4EC"/></Trigger>
+<Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Day" Property="Background" Value="#E7F4EC"/></Trigger>
+                              <Trigger Property="IsSelected" Value="True"><Setter TargetName="Day" Property="Background" Value="#25654C"/><Setter Property="Foreground" Value="White"/></Trigger>
+                            </ControlTemplate.Triggers>
+                          </ControlTemplate>
+                        </Setter.Value>
+                      </Setter>
+                    </Style>
+                  </Calendar.CalendarDayButtonStyle>
+                </Calendar>
+              <Border BorderBrush="#EBEFEC" BorderThickness="0,1,0,0" Margin="0,7,0,7"/>
+              <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock Text="执行时间" VerticalAlignment="Center" Foreground="#52695C" FontWeight="SemiBold"/>
+                <Border Grid.Column="1" CornerRadius="9" BorderBrush="#DDE8E0" BorderThickness="1" Padding="6,3">
+                  <TextBox x:Name="Clock" Width="74" MaxLength="8" TextAlignment="Center" Background="Transparent" BorderThickness="0"
+                           LostKeyboardFocus="SyncTypedTime" ToolTip="可输入 HH:mm:ss" AutomationProperties.Name="执行时间"/>
+                </Border>
+              </Grid>
+              <UniformGrid Columns="3">
+                <StackPanel Margin="0,0,6,0"><TextBlock Text="时" Margin="2,0,0,3"/><ComboBox x:Name="Hours" SelectionChanged="UpdateClock" AutomationProperties.Name="时"/></StackPanel>
+                <StackPanel Margin="3,0,3,0"><TextBlock Text="分" Margin="2,0,0,3"/><ComboBox x:Name="Minutes" SelectionChanged="UpdateClock" AutomationProperties.Name="分"/></StackPanel>
+                <StackPanel Margin="6,0,0,0"><TextBlock Text="秒" Margin="2,0,0,3"/><ComboBox x:Name="Seconds" SelectionChanged="UpdateClock" AutomationProperties.Name="秒"/></StackPanel>
+              </UniformGrid>
+              <TextBlock x:Name="ScheduleError" Foreground="#A2363E" FontSize="11" Margin="2,5,0,0" Visibility="Collapsed"/>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                <Button x:Name="ScheduleCancelButton" Content="取消" Click="CancelSchedule" Margin="0,0,7,0"/>
+                <Button x:Name="ScheduleApplyButton" Content="确定" Click="ApplySchedule"
+                        Background="#25654C" BorderBrush="#25654C" Foreground="White"/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </Popup>
+      </StackPanel>
         <StackPanel Grid.Column="2">
-          <TextBlock Text="操作类型" Foreground="#5D5D5D" Margin="0,0,0,4"/>
-          <ComboBox x:Name="Kind" SelectionChanged="KindChanged" Height="32" FontSize="15" Background="#FFFFFF"/>
+          <TextBlock Text="操作类型" Foreground="#526359" FontSize="11" Margin="2,0,0,3"/>
+          <ComboBox x:Name="Kind" SelectionChanged="KindChanged" Height="30" FontSize="12" Background="White"/>
         </StackPanel>
       </Grid>
-      <DockPanel Margin="0,8,0,0">
-        <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Content="框选位置" Foreground="#565656" Click="Pick" Padding="6,2"/>
-        <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Content="测试" Foreground="#565656" Click="Test" Padding="6,2"/>
+      <DockPanel Margin="0,5,0,0">
+        <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" x:Name="PickButton" Content="重选" ToolTip="重新框选屏幕位置" Foreground="#565656" Click="Pick" Padding="6,2"/>
+        <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Content="测试" ToolTip="派出角色，在此屏幕位置实际点击一次" Foreground="#565656" Click="Test" Padding="6,2"/>
         <Path Data="M 8,0 L 8,5 M 8,11 L 8,16 M 0,8 L 5,8 M 11,8 L 16,8 M 8,2 A 6,6 0 1 1 7.99,2" Stroke="#4E4E4E" StrokeThickness="1.2" VerticalAlignment="Center" Margin="0,0,5,0"/>
         <TextBlock x:Name="Position" VerticalAlignment="Center"/>
       </DockPanel>
@@ -60,5 +178,15 @@
     </StackPanel>
   </Border>
 </UserControl>
+
+
+
+
+
+
+
+
+
+
 
 

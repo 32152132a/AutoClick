@@ -11,8 +11,9 @@ internal sealed class HistoryWindow : Window
     readonly System.Windows.Controls.DataGrid grid = new() { IsReadOnly = true, AutoGenerateColumns = false, SelectionMode = DataGridSelectionMode.Single };
     readonly Guid? jobId;
 
-    public HistoryWindow(Guid? jobId)
+    public HistoryWindow(Guid? jobId, ResourceDictionary styles)
     {
+        Resources.MergedDictionaries.Add(styles);
         this.jobId = jobId;
         Title = "执行记录";
         Width = 850;
@@ -59,4 +60,5 @@ internal sealed class HistoryWindow : Window
         Process.Start(new ProcessStartInfo(folder ? Path.GetDirectoryName(record.Screenshot)! : record.Screenshot) { UseShellExecute = true });
     }
 }
+
 
